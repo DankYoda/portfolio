@@ -5,9 +5,11 @@ import { Experience } from './experience/experience';
 import { Projects } from './projects/projects';
 import { Skills } from './skills/skills';
 import { profile } from './profile';
+import { CommandPalette } from './command-palette/command-palette';
+import { ThemeToggle } from './theme-toggle';
 
 @Component({
-  imports: [Hero, Experience, Projects, Skills],
+  imports: [Hero, Experience, Projects, Skills, CommandPalette, ThemeToggle],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',
@@ -15,6 +17,10 @@ import { profile } from './profile';
 export class App {
   protected readonly profile = profile;
   protected readonly year = new Date().getFullYear();
+  protected readonly initials = profile.name
+    .split(/\s+/)
+    .map((w) => w[0])
+    .join('');
 
   constructor() {
     // Rendered into the prerendered HTML, which is what search engines and link-preview bots read

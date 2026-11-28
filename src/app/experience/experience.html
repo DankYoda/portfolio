@@ -3,7 +3,7 @@
 
   <ol class="timeline">
     @for (job of jobs; track job.company + job.start) {
-      <li class="job">
+      <li class="job reveal">
         <p class="dates">{{ job.start }} — {{ job.end ?? 'Present' }}</p>
         <div>
           <h3>

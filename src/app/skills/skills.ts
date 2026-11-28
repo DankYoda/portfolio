@@ -8,7 +8,7 @@ import { profile } from '../profile';
       <h2 class="section-title">Skills</h2>
       <dl>
         @for (group of groups; track group.name) {
-          <div class="group">
+          <div class="group reveal">
             <dt>{{ group.name }}</dt>
             <dd>
               <ul class="chips">
