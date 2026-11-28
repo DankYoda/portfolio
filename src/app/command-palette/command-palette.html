@@ -1,0 +1,73 @@
+<button class="trigger" type="button" (click)="open()" aria-label="Open command palette" aria-keyshortcuts="Meta+K Control+K /">
+  <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="11" cy="11" r="7" />
+    <path d="m20 20-3.5-3.5" />
+  </svg>
+  <span class="trigger-label">Search</span>
+  <kbd>{{ modKey() }}K</kbd>
+</button>
+
+<dialog #dialog class="palette" aria-label="Command palette" (click)="onDialogClick($event)">
+  <div class="panel">
+    <div class="search">
+      <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.5-3.5" />
+      </svg>
+      <input
+        #input
+        type="text"
+        role="combobox"
+        aria-label="Search commands"
+        aria-expanded="true"
+        aria-controls="palette-list"
+        aria-autocomplete="list"
+        [attr.aria-activedescendant]="activeId()"
+        placeholder="Jump to a section, open a link, find a project…"
+        autocomplete="off"
+        spellcheck="false"
+        autofocus
+        [value]="query()"
+        (input)="onInput(input.value)"
+        (keydown)="onInputKey($event)"
+      />
+      <kbd class="esc">esc</kbd>
+    </div>
+
+    <ul id="palette-list" class="results" role="listbox" aria-label="Commands">
+      @for (group of groups(); track group.name) {
+        <li role="presentation">
+          <div class="group-label" [id]="'grp-' + $index">{{ group.name }}</div>
+          <ul role="group" [attr.aria-labelledby]="'grp-' + $index">
+            @for (m of group.matches; track m.command.id) {
+              <li
+                class="option"
+                role="option"
+                [id]="'cmd-' + m.command.id"
+                [attr.aria-selected]="m.index === active()"
+                (mousemove)="active.set(m.index)"
+                (click)="run(m.command)"
+              >
+                <span class="icon" aria-hidden="true">{{ m.command.icon }}</span>
+                <span class="label">{{ m.command.label }}</span>
+                @if (m.command.hint) {
+                  <span class="hint">{{ m.command.hint }}</span>
+                }
+              </li>
+            }
+          </ul>
+        </li>
+      } @empty {
+        <li class="empty" role="presentation">No results for “{{ query() }}”</li>
+      }
+    </ul>
+
+    <div class="footer" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
+      <span><kbd>↵</kbd> select</span>
+      <span><kbd>esc</kbd> close</span>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" role="status" aria-live="polite" [class.show]="toast()">{{ toast() }}</div>

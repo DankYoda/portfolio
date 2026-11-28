@@ -1,4 +1,7 @@
 :root {
+  --sun-display: none;
+  --moon-display: block;
+
   --bg: #fafafa;
   --surface: #ffffff;
   --text: #18181b;
@@ -13,16 +16,33 @@
   color-scheme: light dark;
 }
 
+@mixin dark-tokens {
+  --bg: #0b0b0f;
+  --surface: #131318;
+  --text: #ececf1;
+  --muted: #9b9ba7;
+  --border: #26262e;
+  --accent: #8b8cff;
+  --success: #4ade80;
+
+  --sun-display: block;
+  --moon-display: none;
+}
+
+// Follow the OS unless the visitor picked a theme (data-theme is set by src/app/theme.ts)
 @media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0b0b0f;
-    --surface: #131318;
-    --text: #ececf1;
-    --muted: #9b9ba7;
-    --border: #26262e;
-    --accent: #8b8cff;
-    --success: #4ade80;
+  :root:not([data-theme='light']) {
+    @include dark-tokens;
   }
+}
+
+:root[data-theme='dark'] {
+  @include dark-tokens;
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
 }
 
 *,
@@ -32,8 +52,11 @@
 }
 
 html {
-  scroll-behavior: smooth;
   scroll-padding-top: 4.5rem;
+
+  @media (prefers-reduced-motion: no-preference) {
+    scroll-behavior: smooth;
+  }
 }
 
 body {
@@ -118,5 +141,35 @@ main > * {
     border-color: var(--accent);
     background: var(--accent);
     color: #fff;
+  }
+}
+
+// --- Motion ------------------------------------------------------------------
+// Everything here is decoration: without support (or with reduced motion) content just shows.
+
+// Theme switch: src/app/theme.ts animates a circle that reveals the new theme
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+// Fade and rise into place as elements scroll into view. Pure CSS (scroll-driven animations).
+// The range is a fixed distance past the viewport edge, so items near the page bottom still finish.
+@keyframes reveal {
+  from {
+    opacity: 0;
+    translate: 0 1.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal,
+    .section-title {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: cover 0rem cover 8rem;
+    }
   }
 }

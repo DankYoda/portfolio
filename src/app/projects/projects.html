@@ -1,15 +1,15 @@
 <section id="projects" class="container">
   <h2 class="section-title">Projects</h2>
 
-  @if (!shown().length) {
+  @if (!repos.length) {
     <p class="note">
       Couldn't load repositories right now —
       <a [href]="githubUrl" target="_blank" rel="noopener">see them on GitHub</a>.
     </p>
   } @else {
     <ul class="grid">
-      @for (repo of shown(); track repo.name) {
-        <li class="card">
+      @for (repo of repos; track repo.name) {
+        <li class="card reveal">
           <h3>
             <a [href]="repo.html_url" target="_blank" rel="noopener">{{ repo.name }}</a>
           </h3>

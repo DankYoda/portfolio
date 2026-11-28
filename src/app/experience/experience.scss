@@ -1,12 +1,39 @@
+// A rail down the left with a dot per job. The accent line fills as you scroll and its tip
+// tracks the middle of the screen; each dot lights up as the line reaches it.
+$rail: 0.35rem; // rail's distance from the left edge
+$dot: 0.75rem;
+
 .timeline {
+  --rail-width: 2px;
+
+  position: relative;
   list-style: none;
   margin: 0;
-  padding: 0;
+  padding: 0 0 0 2rem;
   display: grid;
   gap: 2.5rem;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0.5rem;
+    bottom: 0;
+    left: $rail;
+    width: var(--rail-width);
+    border-radius: 1px;
+    background: var(--border);
+  }
+
+  &::after {
+    display: none;
+    background: linear-gradient(var(--accent), color-mix(in srgb, var(--accent) 40%, transparent));
+    transform-origin: top;
+  }
 }
 
 .job {
+  position: relative;
   display: grid;
   grid-template-columns: 10rem 1fr;
   gap: 1.5rem;
@@ -46,4 +73,50 @@ h3 {
 
 .chips {
   margin-top: 1rem;
+}
+
+.job::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: 0.4rem;
+  left: calc(-2rem + #{$rail} + var(--rail-width) / 2 - #{$dot} / 2);
+  width: $dot;
+  height: $dot;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: var(--bg);
+}
+
+@keyframes fill-rail {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes light-dot {
+  from {
+    border-color: var(--border);
+  }
+  to {
+    background: var(--accent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 20%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    // Insetting the view 50% from top and bottom turns it into a line across mid-screen
+    .timeline::after {
+      display: block;
+      animation: fill-rail linear both;
+      animation-timeline: view(block 50% 50%);
+    }
+
+    .job::before {
+      animation: light-dot linear both;
+      animation-timeline: view(block 50% 50%);
+      animation-range: cover 0rem cover 1rem;
+    }
+  }
 }

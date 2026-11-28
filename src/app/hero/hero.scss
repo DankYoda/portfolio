@@ -54,3 +54,34 @@ h1 {
   gap: 0.75rem;
   margin-top: 2.5rem;
 }
+
+// Staggered entrance on page load. Plays from the prerendered HTML, before Angular boots.
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 1rem;
+    filter: blur(4px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero > * {
+    animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  @for $i from 1 through 7 {
+    .hero > :nth-child(#{$i}) {
+      animation-delay: #{($i - 1) * 90}ms;
+    }
+  }
+
+  .dot {
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+}
+
+@keyframes pulse {
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--success) 10%, transparent);
+  }
+}
